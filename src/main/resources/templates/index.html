@@ -25,8 +25,8 @@
   <section class="panel center" aria-label="여행 정보 입력">
     <!-- GET / 에서 전달하는 travelRequestDto와 연결.
          나중에 POST /travel 을 구현한 뒤 data-preview="false"로 바꾸면 서버로 제출됩니다. -->
-    <form id="trip" method="post" action="/travel" th:action="@{/travel}"
-          th:object="${travelRequestDto}" data-preview="true">
+		 <form id="trip" method="post" action="/travel" th:action="@{/travel}"
+		       th:object="${travelRequestDto}" data-preview="false">
       <header>
         <div class="between">
           <h1>어디로 떠나볼까요?</h1>
