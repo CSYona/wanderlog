@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>관광지 검색</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+
+        button {
+            background: #087e83;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .place {
+            background: white;
+            padding: 20px;
+            margin: 12px 0;
+            border-radius: 10px;
+        }
+
+        label {
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>관광지 검색</h1>
+    <p>여행지: Tokyo</p>
+
+    <h3>여행 스타일</h3>
+
+    <label>
+        <input type="checkbox" name="styles" value="tourism" checked>
+        관광
+    </label>
+
+    <label>
+        <input type="checkbox" name="styles" value="cafe" checked>
+        카페
+    </label>
+
+    <label>
+        <input type="checkbox" name="styles" value="food">
+        맛집
+    </label>
+
+    <label>
+        <input type="checkbox" name="styles" value="shopping">
+        쇼핑
+    </label>
+
+    <p><button onclick="searchPlaces()">장소 검색</button></p>
+
+    <h2>검색 결과</h2>
+    <div id="results"></div>
+
+    <script>
+        async function searchPlaces() {
+
+            const styles = Array.from(
+                document.querySelectorAll(
+                    'input[name="styles"]:checked'
+                )
+            ).map(input => input.value);
+
+            const results = document.getElementById("results");
+
+            if (styles.length === 0) {
+                results.textContent = "여행 스타일을 선택해주세요.";
+                return;
+            }
+
+            const request = {
+                destination: "Tokyo",
+                startDate: "2027-01-10",
+                days: 3,
+                people: 2,
+                styles: styles,
+                budgetJpy: 50000
+            };
+
+            results.textContent = "검색 중입니다...";
+
+            try {
+                const response = await fetch(
+                    "/api/places/recommend?lat=35.6812&lon=139.7671",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(request)
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                const places = await response.json();
+
+                results.replaceChildren();
+
+                for (const place of places) {
+                    const card = document.createElement("div");
+                    card.className = "place";
+
+                    const name = document.createElement("h3");
+                    name.textContent = place.name || "이름 없음";
+
+                    const address = document.createElement("p");
+                    address.textContent = place.address;
+
+                    const location = document.createElement("p");
+                    location.textContent =
+                        `위도: ${place.latitude}, 경도: ${place.longitude}`;
+
+                    card.append(name, address, location);
+                    results.appendChild(card);
+                }
+
+                if (places.length === 0) {
+                    results.textContent = "검색 결과가 없습니다.";
+                }
+
+            } catch (error) {
+                results.textContent = "검색 실패: " + error.message;
+            }
+        }
+    </script>
+
+</body>
+</html>
