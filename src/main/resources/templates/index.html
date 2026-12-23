@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>여행 계획 만들기 | Wanderlog</title>
+  <!-- 브라우저에서 파일을 직접 열 때는 href와 src를 사용합니다.
+       Spring Boot로 실행하면 Thymeleaf가 th:href와 th:src를 적용합니다. -->
+  <link rel="stylesheet" href="../static/css/travel-input.css"
+        th:href="@{/css/style.css}">
+  <script src="../static/js/travel-input.js"
+          th:src="@{/js/script.js}" defer></script>
+</head>
+<body>
+<main>
+  <aside class="coast" aria-label="일본 해안의 열차와 후지산 일러스트">
+    <div class="brand" lang="en">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M3 12 9 30 Q11 35 14 30 L21 14 26 27 Q28 31 30 26 L37 6 23 10 29 14 32 20"/>
+        <path d="M7 36 Q19 30 33 33" stroke-width="2.3"/>
+      </svg>Wanderlog
+    </div>
+  </aside>
+
+  <section class="panel center" aria-label="여행 정보 입력">
+    <!-- GET / 에서 전달하는 travelRequestDto와 연결.
+         나중에 POST /travel 을 구현한 뒤 data-preview="false"로 바꾸면 서버로 제출됩니다. -->
+		 <form id="trip" method="post" action="/travel" th:action="@{/travel}"
+		       th:object="${travelRequestDto}" data-preview="false">
+      <header>
+        <div class="between">
+          <h1>어디로 떠나볼까요?</h1>
+          <button type="reset" class="reset center">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>초기화
+          </button>
+        </div>
+        <p>여행 조건을 입력하면 AI가 맞춤 일정과 관광지를 추천해 드려요.</p>
+      </header>
+      <div class="fields">
+
+        <!-- 1. 여행지 한 곳만 선택합니다. -->
+        <div class="city">
+          <label class="label" for="destination">여행지</label>
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
+            <select id="destination" name="destination" th:field="*{destination}" required>
+              <option value="">도시 선택</option>
+              <option value="도쿄">도쿄</option>
+              <option value="오사카">오사카</option>
+              <option value="교토">교토</option>
+              <option value="후쿠오카">후쿠오카</option>
+              <option value="삿포로">삿포로</option>
+              <option value="나고야">나고야</option>
+              <option value="고베">고베</option>
+              <option value="요코하마">요코하마</option>
+              <option value="가마쿠라">가마쿠라</option>
+              <option value="나하">나하</option>
+            </select>
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
+        </div>
+
+        <!-- 2. 출발일은 DTO의 LocalDate에 맞춰 연-월-일로 전달합니다. -->
+        <div class="departure">
+          <label class="label" for="startDate">출발일</label>
+          <div class="field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2"/></svg>
+            <input type="date" id="startDate" name="startDate" th:field="*{startDate}" required>
+          </div>
+        </div>
+
+        <!-- 3. 여행 기간은 출발일을 포함해 1~5일입니다. -->
+        <div>
+          <label class="label" for="days">여행 기간<span class="hint">최대 5일</span></label>
+          <div class="field counter">
+            <button class="center" type="button" aria-label="여행 기간 줄이기" data-step="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <span class="quantity">
+              <input type="number" id="days" name="days" th:field="*{days}" min="1" max="5" value="3" required>일
+            </span>
+            <button class="center" type="button" aria-label="여행 기간 늘리기" data-step="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. 여행 인원은 1명 이상입니다. -->
+        <div>
+          <label class="label" for="people">여행 인원</label>
+          <div class="field counter">
+            <button class="center" type="button" aria-label="여행 인원 줄이기" data-step="-1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+            </button>
+            <span class="quantity">
+              <input type="number" id="people" name="people" th:field="*{people}" min="1" max="2147483647" value="2" required>명
+            </span>
+            <button class="center" type="button" aria-label="여행 인원 늘리기" data-step="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. 체크한 항목들이 같은 이름으로 전송되어 List<String> styles에 담깁니다. -->
+        <fieldset class="wide" aria-describedby="styleError">
+          <legend>여행 스타일<span class="hint">1개 이상 · 복수 선택 가능</span></legend>
+          <div class="styles">
+            <label class="chip food">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="맛집">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v5a3 3 0 0 0 6 0V3M6 3v18M19 3q-6 2-6 11h6m0-11v18"/></svg>
+              맛집
+            </label>
+            <label class="chip shopping">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="쇼핑">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1.5 13q0 1-1 1h-15q-1 0-1-1ZM9 10V6a3 3 0 1 1 6 0v4"/></svg>
+              쇼핑
+            </label>
+            <label class="chip nature">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="자연·힐링">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 4 6h-2l4 6H2l4-6H4ZM8 16v5M14 6l2-4 4 7h-2l4 6h-6M17 15v5"/></svg>
+              자연·힐링
+            </label>
+            <label class="chip culture">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="역사·문화">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5H2ZM3 21h18M5 18h14M6 11v5m4-5v5m4-5v5m4-5v5"/></svg>
+              역사·문화
+            </label>
+            <label class="chip activity">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="액티비티">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="16.5" r="4"/><circle cx="18.5" cy="16.5" r="4"/><path d="m5.5 16.5 4-8h6L11 16.5H5.5Zm6 0-3-10H6m12.5 10L15 4h3"/></svg>
+              액티비티
+            </label>
+            <label class="chip anime">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="애니메이션">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7q8 3 16 0v7a8 7 0 0 1-16 0ZM4 7 3 2l6 5m11 0 1-5-6 5M8 12v1m8-1v1m-6 3q2 2 4 0M2 14l3 1m14 0 3-1"/></svg>
+              애니메이션
+            </label>
+            <label class="chip photo">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="사진 촬영">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/><path d="M18.5 10h.2"/></svg>
+              사진 촬영
+            </label>
+            <label class="chip night">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="야경">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2ZM17 2v6m-3-3h6m0 4v3m-1.5-1.5h3"/></svg>
+              야경
+            </label>
+          </div>
+          <p id="styleError" class="error" role="alert"></p>
+        </fieldset>
+
+        <!-- 6. 전체 인원의 여행 예산입니다. 비워 두면 null, 0을 적으면 0엔입니다. -->
+        <div class="wide">
+          <label for="budgetJpy" class="label">총 여행 예산<span class="hint">선택</span></label>
+          <div class="field">
+            <span class="currency" aria-hidden="true">¥</span>
+            <input id="budgetJpy" name="budgetJpy" type="number" inputmode="numeric" min="0" max="2147483647"
+                   th:field="*{budgetJpy}" placeholder="예산을 입력해 주세요" aria-describedby="yen">
+            <span class="unit" id="yen">엔</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST 요청 검증에서 오류가 발생하면 여기에 표시합니다. -->
+      <div th:if="${#fields.hasErrors('*')}" class="error" role="alert">
+        <p th:each="msg : ${#fields.errors('*')}" th:text="${msg}"></p>
+      </div>
+
+      <button type="submit" class="primary center">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 8-1-6-2-7-8-8 6-1 7-2 8-8Z" fill="currentColor"/><path d="M19 2v6m-3-3h6m-3 12v4m-2-2h4"/></svg>
+        AI 여행 계획 만들기
+      </button>
+    </form>
+  </section>
+</main>
+
+<!-- 서버 연결 전, 선택한 조건을 보여 주는 미리보기 창 -->
+<dialog id="preview" aria-labelledby="previewTitle">
+  <h2 id="previewTitle">여행 조건 확인</h2>
+  <p>입력 화면 미리보기예요. 아직 AI에 요청을 보내거나 일정을 저장하지 않아요.</p>
+  <dl>
+    <dt>여행지</dt><dd id="where"></dd>
+    <dt>여행 일정</dt><dd id="period"></dd>
+    <dt>여행 인원</dt><dd id="party"></dd>
+    <dt>스타일</dt><dd id="interests"></dd>
+    <dt>총예산</dt><dd id="amount"></dd>
+  </dl>
+  <button type="button" id="close" class="primary">입력 화면으로 돌아가기</button>
+</dialog>
+</body>
+</html>

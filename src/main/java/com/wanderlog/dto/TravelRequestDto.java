@@ -11,11 +11,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter
-@Setter
 public class TravelRequestDto {
 
     // 여행지 (도시 1개)
@@ -42,8 +37,61 @@ public class TravelRequestDto {
     @NotEmpty(message = "여행 스타일을 선택해주세요.")
     private List<@NotBlank String> styles;
 
-    // 여행 예산 (엔화)
+    // 여행 예산 (엔화, 선택 입력)
     @Min(value = 0, message = "예산은 0엔 이상이어야 합니다.")
     private Integer budgetJpy;
 
+    // 여행지 Getter, Setter
+    public String getDestination() {
+        return destination;
+    }
+
+    public void setDestination(String destination) {
+        this.destination = destination;
+    }
+
+    // 출발일 Getter, Setter
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    // 여행 기간 Getter, Setter
+    public Integer getDays() {
+        return days;
+    }
+
+    public void setDays(Integer days) {
+        this.days = days;
+    }
+
+    // 여행 인원 Getter, Setter
+    public Integer getPeople() {
+        return people;
+    }
+
+    public void setPeople(Integer people) {
+        this.people = people;
+    }
+
+    // 여행 스타일 Getter, Setter
+    public List<String> getStyles() {
+        return styles;
+    }
+
+    public void setStyles(List<String> styles) {
+        this.styles = styles;
+    }
+
+    // 여행 예산 Getter, Setter
+    public Integer getBudgetJpy() {
+        return budgetJpy;
+    }
+
+    public void setBudgetJpy(Integer budgetJpy) {
+        this.budgetJpy = budgetJpy;
+    }
 }
