@@ -31,12 +31,35 @@
         label {
             margin-right: 15px;
         }
+		
+		.reason {
+		    background: #e8f5f2;
+		    color: #185e58;
+		    padding: 12px;
+		    border-left: 4px solid #087e83;
+		    border-radius: 5px;
+		    line-height: 1.6;
+		}
+		
     </style>
 </head>
 <body>
 
     <h1>관광지 검색</h1>
-    <p>여행지: Tokyo</p>
+	<label for="destination">여행지:</label>
+
+	<select id="destination">
+	    <option value="Tokyo">도쿄</option>
+	    <option value="Osaka">오사카</option>
+	    <option value="Kyoto">교토</option>
+	    <option value="Fukuoka">후쿠오카</option>
+	    <option value="Sapporo">삿포로</option>
+	    <option value="Nagoya">나고야</option>
+	    <option value="Kobe">고베</option>
+	    <option value="Yokohama">요코하마</option>
+	    <option value="Kamakura">가마쿠라</option>
+	    <option value="Naha">나하</option>
+	</select>
 
     <h3>여행 스타일</h3>
 
@@ -52,12 +75,12 @@
 
     <label>
         <input type="checkbox" name="styles" value="nature">
-        자연, 힐링 
+        자연·힐링 
     </label>
 
     <label>
         <input type="checkbox" name="styles" value="culture">
-        역사, 문화
+        역사·문화
     </label>
 	
 	<label>
@@ -85,80 +108,155 @@
     <h2>검색 결과</h2>
     <div id="results"></div>
 
-    <script>
-        async function searchPlaces() {
+    
+	<script>
+	    // 여행 스타일 이름
+	    const styleNames = {
+	        food: "맛집",
+	        shopping: "쇼핑",
+	        nature: "자연·힐링",
+	        culture: "역사·문화",
+	        activity: "액티비티",
+	        anime: "애니메이션",
+	        photo: "사진 촬영",
+	        nightview: "야경"
+	    };
+		
+		// 도시별 좌표
+		const cityCoordinates = {
+		    Tokyo:    { lat: 35.6812, lon: 139.7671 },
+		    Osaka:    { lat: 34.6937, lon: 135.5023 },
+		    Kyoto:    { lat: 35.0116, lon: 135.7681 },
+		    Fukuoka:  { lat: 33.5902, lon: 130.4017 },
+		    Sapporo:  { lat: 43.0618, lon: 141.3545 },
+		    Nagoya:   { lat: 35.1815, lon: 136.9066 },
+		    Kobe:     { lat: 34.6901, lon: 135.1956 },
+		    Yokohama: { lat: 35.4437, lon: 139.6380 },
+		    Kamakura: { lat: 35.3192, lon: 139.5467 },
+		    Naha:     { lat: 26.2124, lon: 127.6809 }
+		};
 
-            const styles = Array.from(
-                document.querySelectorAll(
-                    'input[name="styles"]:checked'
-                )
-            ).map(input => input.value);
+	    // 장소 검색
+	    async function searchPlaces() {
 
-            const results = document.getElementById("results");
+	        const styles = Array.from(
+	            document.querySelectorAll(
+	                'input[name="styles"]:checked'
+	            )
+	        ).map(input => input.value);
 
-            if (styles.length === 0) {
-                results.textContent = "여행 스타일을 선택해주세요.";
-                return;
-            }
+	        const results = document.getElementById("results");
 
-            const request = {
-                destination: "Tokyo",
-                startDate: "2027-01-10",
-                days: 3,
-                people: 2,
-                styles: styles,
-                budgetJpy: 50000
-            };
+	        if (styles.length === 0) {
+	            results.textContent = "여행 스타일을 선택해주세요.";
+	            return;
+	        }
+			
+			const destination =
+			    document.getElementById("destination").value;
 
-            results.textContent = "검색 중입니다...";
+			const { lat, lon } = cityCoordinates[destination];
 
-            try {
-                const response = await fetch(
-                    "/api/places/recommend?lat=35.6812&lon=139.7671",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify(request)
-                    }
-                );
+			const request = {
+			    destination: destination,
+	            startDate: "2027-01-10",
+	            days: 3,
+	            people: 2,
+	            styles: styles,
+	            budgetJpy: 50000
+	        };
 
-                if (!response.ok) {
-                    throw new Error("HTTP " + response.status);
-                }
+	        results.textContent = "검색 중입니다...";
 
-                const places = await response.json();
+	        try {
+				const response = await fetch(
+				    `/api/places/ai-recommend?lat=${lat}&lon=${lon}`,
+	                {
+	                    method: "POST",
+	                    headers: {
+	                        "Content-Type": "application/json"
+	                    },
+	                    body: JSON.stringify(request)
+	                }
+	            );
 
-                results.replaceChildren();
+	            if (!response.ok) {
+	                throw new Error("HTTP " + response.status);
+	            }
 
-                for (const place of places) {
-                    const card = document.createElement("div");
-                    card.className = "place";
+	            const places = await response.json();
 
-                    const name = document.createElement("h3");
-                    name.textContent = place.name || "이름 없음";
+	            // 스타일별 검색 결과 출력
+	            renderPlaces(places, styles);
 
-                    const address = document.createElement("p");
-                    address.textContent = place.address;
+	        } catch (error) {
+	            results.textContent = "검색 실패: " + error.message;
+	        }
+	    }
 
-                    const location = document.createElement("p");
-                    location.textContent =
-                        `위도: ${place.latitude}, 경도: ${place.longitude}`;
+	    // 검색 결과를 스타일별로 출력
+	    function renderPlaces(places, selectedStyles) {
 
-                    card.append(name, address, location);
-                    results.appendChild(card);
-                }
+	        const results = document.getElementById("results");
 
-                if (places.length === 0) {
-                    results.textContent = "검색 결과가 없습니다.";
-                }
+	        results.replaceChildren();
 
-            } catch (error) {
-                results.textContent = "검색 실패: " + error.message;
-            }
-        }
-    </script>
+	        // 백엔드의 matchedStyles 반환 여부 확인
+	        if (places.some(place => !Array.isArray(place.matchedStyles))) {
+	            throw new Error("matchedStyles 데이터가 없습니다.");
+	        }
+
+	        selectedStyles.forEach(style => {
+
+	            // 현재 여행 스타일에 해당하는 장소만 추출
+				// 만약 동일한 장소가 사진 촬영, 야경에 모두 해당하더라도 최종 선정된 스타일 한 곳에만 표시됨.
+				const filteredPlaces = places.filter(place =>
+				    place.recommendedStyle === style
+				);
+
+	            // 여행 스타일 제목
+	            const title = document.createElement("h2");
+
+	            title.textContent =
+	                `${styleNames[style]} (${filteredPlaces.length}개)`;
+
+	            results.appendChild(title);
+
+	            // 검색 결과가 없는 경우
+	            if (filteredPlaces.length === 0) {
+	                const message = document.createElement("p");
+	                message.textContent = "검색된 장소가 없습니다.";
+	                results.appendChild(message);
+	            }
+
+	            // 장소별 카드 생성
+	            filteredPlaces.forEach(place => {
+
+	                const card = document.createElement("div");
+	                card.className = "place";
+
+					const name = document.createElement("h3");
+					name.textContent = place.name || "이름 없음";
+
+					const address = document.createElement("p");
+					address.textContent = place.address;
+
+					const location = document.createElement("p");
+					location.textContent =
+					    `위도: ${place.latitude}, 경도: ${place.longitude}`;
+
+					// AI 추천 이유 추가
+					const reason = document.createElement("p");
+					reason.className = "reason";
+					reason.textContent = `AI 추천 이유: ${place.reason}`;
+
+					card.append(name, address, location, reason);
+
+					results.appendChild(card);
+	            });
+	        });
+	    }
+	</script>
 
 </body>
 </html>
