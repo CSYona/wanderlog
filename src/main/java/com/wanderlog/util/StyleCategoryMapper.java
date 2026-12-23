@@ -7,16 +7,50 @@ import java.util.Map;
 // 여행 스타일을 Geoapify 카테고리로 변환하는 전용 클래스
 
 public class StyleCategoryMapper {
+	
+	// 여행 스타일과 카테고리의 대응 관계 저장
+	private static final Map<String, String> CATEGORY_MAP = Map.of(
 
-    private static final Map<String, String> CATEGORY_MAP = Map.of( // 여행 스타일과 카테고리의 대응 관계 저장 
-        "tourism", "tourism.sights",
-        "cafe", "catering.cafe",
-        "food", "catering.restaurant",
-        "shopping", "commercial.shopping_mall",
-        "nature", "leisure.park",
-        "museum", "entertainment.museum",
-        "culture", "heritage"
-    );
+		    // 맛집
+		    "food", "catering.restaurant,catering.cafe",
+
+		    // 쇼핑
+		    "shopping", "commercial.shopping_mall,"
+		              + "commercial.department_store,"
+		              + "commercial.gift_and_souvenir",
+
+		    // 자연·힐링
+		    "nature", "leisure.park,leisure.spa,"
+		            + "natural.mountain,natural.water.hot_spring",
+
+		    // 역사·문화
+		    "culture", "heritage,entertainment.museum,"
+		             + "tourism.sights.castle,"
+		             + "tourism.sights.place_of_worship,"
+		             + "entertainment.culture.gallery",
+
+		    // 액티비티
+		    "activity", "entertainment.theme_park,"
+		              + "entertainment.activity_park,"
+		              + "entertainment.aquarium,"
+		              + "entertainment.zoo,"
+		              + "entertainment.escape_game",
+
+		    // 애니메이션
+		    "anime", "commercial.hobby.anime,"
+		           + "commercial.hobby.collecting,"
+		           + "commercial.toy_and_game",
+
+		    // 사진 촬영
+		    "photo", "tourism.attraction.viewpoint,"
+		           + "tourism.attraction.artwork,"
+		           + "tourism.sights,leisure.park.garden",
+
+		    // 야경
+		    "nightview", "tourism.attraction.viewpoint,"
+		               + "tourism.sights.tower,"
+		               + "tourism.sights.bridge"
+		);
 
     public static String convert(List<String> styles) {
 
