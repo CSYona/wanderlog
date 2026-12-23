@@ -8,12 +8,21 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
 import com.wanderlog.dto.TravelRequestDto;
+import com.wanderlog.service.ItineraryService;
 
 import jakarta.validation.Valid;
 
 @Controller
 public class TravelController {
 
+    private final ItineraryService itineraryService;
+
+    // 생성자를 통한 서비스 주입
+    public TravelController(ItineraryService itineraryService) {
+        this.itineraryService = itineraryService;
+    }
+
+    // 여행 입력 화면 표시
     @GetMapping("/")
     public String index(Model model) {
 
@@ -22,33 +31,54 @@ public class TravelController {
 
         return "index";
     }
+
+    // 여행 일정 생성 요청
     @PostMapping("/travel")
     public String createTravel(
             @Valid @ModelAttribute("travelRequestDto")
             TravelRequestDto travelRequestDto,
-            BindingResult bindingResult) {
+            BindingResult bindingResult,
+            Model model) {
 
-    	// 입력값 유효성 검사
-    	if (bindingResult.hasErrors()) {
+        // 1. 사용자 입력값 검사
+        if (bindingResult.hasErrors()) {
+            return "index";
+        }
 
-    	    System.out.println("===== 입력 오류 발생 =====");
+        try {
 
-    	    bindingResult.getFieldErrors().forEach(error -> {
-    	        System.out.println(
-    	            error.getField() + " : " + error.getDefaultMessage()
-    	        );
-    	    });
+            // 2. Gemini API를 활용하여 여행 일정 생성
+            var items = itineraryService.generate(travelRequestDto);
 
-    	    return "index";
-    	}
-        // 입력 데이터 확인용 출력
-        System.out.println("===== 여행 정보 확인 =====");
-        System.out.println("여행지 : " + travelRequestDto.getDestination());
-        System.out.println("출발일 : " + travelRequestDto.getStartDate());
-        System.out.println("여행 기간 : " + travelRequestDto.getDays());
-        System.out.println("여행 인원 : " + travelRequestDto.getPeople());
-        System.out.println("여행 스타일 : " + travelRequestDto.getStyles());
-        System.out.println("여행 예산 : " + travelRequestDto.getBudgetJpy());
+            // 3. 생성된 일정을 화면에 전달
+            model.addAttribute("itinerary", items);
+
+            // 4. 개발 중 콘솔 확인용
+            System.out.println("===== AI 여행 일정 생성 완료 =====");
+
+            items.forEach(item -> {
+                System.out.println("날짜 : " + item.date());
+                System.out.println("시간 : " + item.time());
+                System.out.println("장소 : " + item.place());
+                System.out.println("활동 : " + item.activity());
+                System.out.println("--------------------");
+            });
+
+        } catch (IllegalArgumentException e) {
+
+            // AI 응답 데이터 오류
+            model.addAttribute("itineraryError",
+                    e.getMessage() + " 다시 생성해 주세요.");
+
+            System.out.println("일정 검증 오류 : " + e.getMessage());
+
+        } catch (IllegalStateException e) {
+
+            // API 호출 오류
+            model.addAttribute("itineraryError", e.getMessage());
+
+            System.out.println("API 호출 오류 : " + e.getMessage());
+        }
 
         return "index";
     }
