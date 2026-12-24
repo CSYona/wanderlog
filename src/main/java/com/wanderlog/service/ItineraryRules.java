@@ -11,7 +11,19 @@ import java.util.stream.IntStream;
 
 // A03, A04. 외부 API나 Spring 없이도 이 클래스만 따로 시험할 수 있다.
 public final class ItineraryRules {
-    public record Item(String date, String time, String place, String activity) {}
+	public record Item(
+	        String date,
+	        String time,
+	        String place,
+	        String activity,
+	        String placeId) {
+
+	    public Item(String date, String time,
+	                String place, String activity) {
+
+	        this(date, time, place, activity, null);
+	    }
+	}
 
     // HH:mm 형식. 00:00부터 23:59까지 허용한다.
     private static final Pattern TIME = Pattern.compile("(?:[01][0-9]|2[0-3]):[0-5][0-9]");
@@ -84,6 +96,8 @@ public final class ItineraryRules {
             throw new IllegalArgumentException("일정 목록이 비어 있어요.");
         }
         Set<String> seen = new HashSet<>();
+        Set<String> slots = new HashSet<>();
+        Set<String> visits = new HashSet<>();
         for (int i = 0; i < items.size(); i++) {
             Item item = items.get(i);
             String row = (i + 1) + "번째 일정의 ";
@@ -96,6 +110,19 @@ public final class ItineraryRules {
             if (blank(item.place()) || blank(item.activity())) {
                 throw new IllegalArgumentException(row + "장소 또는 활동이 비어 있어요.");
             }
+         // 동일한 날짜와 시간에 일정이 중복되는지 검사
+            if (!slots.add(item.date() + " " + item.time())) {
+                throw new IllegalArgumentException(
+                        "같은 날짜에 방문 시간이 겹쳐요.");
+            }
+         // 동일한 날짜에 같은 추천 장소를 중복 방문하는지 검사
+            if (item.placeId() != null
+                    && !visits.add(item.date() + " " + item.placeId())) {
+
+                throw new IllegalArgumentException(
+                        "같은 날 같은 추천 장소가 중복됐어요.");
+            }
+
             seen.add(item.date());
         }
         // 같은 날 여러 번 방문한 것을 여행 일수로 세지 않는다.
