@@ -8,12 +8,14 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.wanderlog.dto.PlaceResponseDto;
 import com.wanderlog.dto.TravelRequestDto;
 import com.wanderlog.service.ItineraryRules.Item;
 
@@ -45,6 +47,69 @@ public class ItineraryService {
                 dto.getStyles(), dto.getBudgetJpy());
         String response = callGemini(requestBody(prompt, rules.dates()));
         return parseAndValidate(response, rules);
+    }
+    
+    // 팀원 B가 추가한 코드
+    // 기존 메서드(generate)를 유지하는 이유 : 추천 API 실패 시 기존 방식으로 일정을 생성할 수 있도록 하기 위해서
+    public List<Item> generate(
+            TravelRequestDto dto,
+            List<PlaceResponseDto> recommendations) {
+
+        if (key.isBlank()) {
+            throw new IllegalStateException(
+                    "GEMINI_API_KEY를 확인해 주세요.");
+        }
+
+        if (recommendations == null
+                || recommendations.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "추천 장소 목록이 비어 있습니다.");
+        }
+
+        // 기존 날짜 및 시간 검사 규칙 생성
+        ItineraryRules rules = new ItineraryRules(
+                dto.getStartDate(),
+                dto.getDays());
+
+        // 추천된 장소명을 추출
+        List<String> placeNames = recommendations.stream()
+                .filter(place -> place != null
+                        && place.getName() != null
+                        && !place.getName().isBlank())
+                .map(PlaceResponseDto::getName)
+                .distinct()
+                .toList();
+
+        if (placeNames.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "유효한 추천 장소가 없습니다.");
+        }
+
+        // 추천 장소 목록을 JSON으로 변환
+        String recommendedPlacesJson =
+                json.writeValueAsString(recommendations);
+
+        // 여행 조건과 추천 장소를 포함한 프롬프트 생성
+        String prompt = rules.buildPrompt(
+                dto.getDestination(),
+                dto.getPeople(),
+                dto.getStyles(),
+                dto.getBudgetJpy(),
+                recommendedPlacesJson);
+
+        // Gemini API 호출
+        String response = callGemini(
+                requestBody(prompt, rules.dates()));
+
+        // 기존 날짜 및 시간 유효성 검사
+        List<Item> items =
+                parseAndValidate(response, rules);
+
+        // 추천 장소 목록에 존재하는지 추가 검사
+        rules.validateRecommendedPlaces(
+                items, new HashSet<>(placeNames));
+
+        return items;
     }
 
     // JSON을 문자열로 이어 붙이지 않고 직렬화한다. 날짜는 허용 목록으로 한 번 더 제한한다.

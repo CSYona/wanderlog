@@ -43,19 +43,22 @@
           <label class="label" for="destination">여행지</label>
           <div class="field">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
-            <select id="destination" name="destination" th:field="*{destination}" required>
-              <option value="">도시 선택</option>
-              <option value="도쿄">도쿄</option>
-              <option value="오사카">오사카</option>
-              <option value="교토">교토</option>
-              <option value="후쿠오카">후쿠오카</option>
-              <option value="삿포로">삿포로</option>
-              <option value="나고야">나고야</option>
-              <option value="고베">고베</option>
-              <option value="요코하마">요코하마</option>
-              <option value="가마쿠라">가마쿠라</option>
-              <option value="나하">나하</option>
-            </select>
+			<select id="destination" name="destination"
+			        th:field="*{destination}" required>
+
+			    <option value="">도시 선택</option>
+			    <option value="Tokyo">도쿄</option>
+			    <option value="Osaka">오사카</option>
+			    <option value="Kyoto">교토</option>
+			    <option value="Fukuoka">후쿠오카</option>
+			    <option value="Sapporo">삿포로</option>
+			    <option value="Nagoya">나고야</option>
+			    <option value="Kobe">고베</option>
+			    <option value="Yokohama">요코하마</option>
+			    <option value="Kamakura">가마쿠라</option>
+			    <option value="Naha">나하</option>
+
+			</select>
             <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </div>
         </div>
@@ -106,42 +109,42 @@
           <legend>여행 스타일<span class="hint">1개 이상 · 복수 선택 가능</span></legend>
           <div class="styles">
             <label class="chip food">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="맛집">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="food">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v5a3 3 0 0 0 6 0V3M6 3v18M19 3q-6 2-6 11h6m0-11v18"/></svg>
               맛집
             </label>
             <label class="chip shopping">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="쇼핑">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="shopping">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1.5 13q0 1-1 1h-15q-1 0-1-1ZM9 10V6a3 3 0 1 1 6 0v4"/></svg>
               쇼핑
             </label>
             <label class="chip nature">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="자연·힐링">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="nature">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 4 6h-2l4 6H2l4-6H4ZM8 16v5M14 6l2-4 4 7h-2l4 6h-6M17 15v5"/></svg>
               자연·힐링
             </label>
             <label class="chip culture">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="역사·문화">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="culture">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5H2ZM3 21h18M5 18h14M6 11v5m4-5v5m4-5v5m4-5v5"/></svg>
               역사·문화
             </label>
             <label class="chip activity">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="액티비티">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="activity">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="16.5" r="4"/><circle cx="18.5" cy="16.5" r="4"/><path d="m5.5 16.5 4-8h6L11 16.5H5.5Zm6 0-3-10H6m12.5 10L15 4h3"/></svg>
               액티비티
             </label>
             <label class="chip anime">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="애니메이션">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="anime">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7q8 3 16 0v7a8 7 0 0 1-16 0ZM4 7 3 2l6 5m11 0 1-5-6 5M8 12v1m8-1v1m-6 3q2 2 4 0M2 14l3 1m14 0 3-1"/></svg>
               애니메이션
             </label>
             <label class="chip photo">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="사진 촬영">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="photo">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/><path d="M18.5 10h.2"/></svg>
               사진 촬영
             </label>
             <label class="chip night">
-              <input type="checkbox" name="styles" th:field="*{styles}" value="야경">
+              <input type="checkbox" name="styles" th:field="*{styles}" value="nightview">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.5A9 9 0 0 1 9.5 3.3a9 9 0 1 0 11.2 11.2ZM17 2v6m-3-3h6m0 4v3m-1.5-1.5h3"/></svg>
               야경
             </label>
@@ -174,6 +177,70 @@
   </section>
 </main>
 
+<section class="travel-results"
+         th:if="${itinerary != null
+                  or itineraryError != null
+                  or recommendations != null
+                  or recommendationError != null}">
+
+    <h1>AI 맞춤형 여행 계획</h1>
+
+    <div class="result-grid">
+
+        <!-- A: 여행 일정 -->
+        <section class="result-panel">
+
+            <h2>여행 일정</h2>
+
+            <p class="error"
+               th:if="${itineraryError != null}"
+               th:text="${itineraryError}">
+            </p>
+
+            <div th:each="item : ${itinerary}"
+                 class="result-card">
+
+                <p class="result-time">
+                    <span th:text="${item.date()}"></span>
+                    <span th:text="${item.time()}"></span>
+                </p>
+
+                <h3 th:text="${item.place()}"></h3>
+
+                <p th:text="${item.activity()}"></p>
+
+            </div>
+
+        </section>
+
+        <!-- B: 추천 장소 -->
+        <section class="result-panel">
+
+            <h2>AI 추천 장소</h2>
+
+            <p id="recommendationMessage"
+               role="status"
+               th:text="${recommendationError}">
+            </p>
+
+            <div id="recommendationResults"></div>
+
+            <button type="button"
+                    id="retryRecommendation"
+                    class="primary">
+                장소 추천 다시 시도
+            </button>
+
+            <p class="result-note">
+                장소 추천을 다시 시도해도 기존 여행 일정은 변경되지 않습니다.
+            </p>
+
+        </section>
+
+    </div>
+
+</section>
+
 <!-- 서버 연결 전, 선택한 조건을 보여 주는 미리보기 창 -->
 <dialog id="preview" aria-labelledby="previewTitle">
   <h2 id="previewTitle">여행 조건 확인</h2>
@@ -187,5 +254,168 @@
   </dl>
   <button type="button" id="close" class="primary">입력 화면으로 돌아가기</button>
 </dialog>
+
+<script th:if="${lat != null and lon != null}"
+        th:inline="javascript">
+
+(function () {
+
+    const styleNames = {
+        food: "맛집",
+        shopping: "쇼핑",
+        nature: "자연·힐링",
+        culture: "역사·문화",
+        activity: "액티비티",
+        anime: "애니메이션",
+        photo: "사진 촬영",
+        nightview: "야경"
+    };
+
+    // Controller에서 전달받은 기존 여행 조건
+    const request = {
+        destination:
+            /*[[${travelRequestDto.destination}]]*/ "",
+
+        startDate:
+            /*[[${travelRequestDto.startDate.toString()}]]*/ "",
+
+        days:
+            /*[[${travelRequestDto.days}]]*/ 1,
+
+        people:
+            /*[[${travelRequestDto.people}]]*/ 1,
+
+        styles:
+            /*[[${travelRequestDto.styles}]]*/ [],
+
+        budgetJpy:
+            /*[[${travelRequestDto.budgetJpy}]]*/ null
+    };
+
+    const lat = /*[[${lat}]]*/ 0;
+    const lon = /*[[${lon}]]*/ 0;
+
+    // 최초 추천 결과
+    const initialPlaces =
+        /*[[${recommendations}]]*/ [];
+
+    const results =
+        document.getElementById("recommendationResults");
+
+    const message =
+        document.getElementById("recommendationMessage");
+
+    const retryButton =
+        document.getElementById("retryRecommendation");
+
+    // 스타일별 추천 장소 출력
+    function renderRecommendations(places) {
+
+        results.replaceChildren();
+
+        if (places.length === 0) {
+            return;
+        }
+
+        request.styles.forEach(style => {
+
+            const filteredPlaces = places.filter(place =>
+                place.recommendedStyle === style
+            );
+
+            const title = document.createElement("h3");
+
+            title.textContent =
+                `${styleNames[style]} (${filteredPlaces.length}개)`;
+
+            results.appendChild(title);
+
+            if (filteredPlaces.length === 0) {
+
+                const empty = document.createElement("p");
+                empty.textContent = "추천 장소가 없습니다.";
+
+                results.appendChild(empty);
+            }
+
+            filteredPlaces.forEach(place => {
+
+                const card = document.createElement("div");
+                card.className = "result-card";
+
+                const name = document.createElement("h4");
+                name.textContent = place.name;
+
+                const address = document.createElement("p");
+                address.textContent = place.address;
+
+                const reason = document.createElement("p");
+                reason.className = "recommendation-reason";
+
+                reason.textContent =
+                    `AI 추천 이유: ${place.reason}`;
+
+                card.append(name, address, reason);
+
+                results.appendChild(card);
+            });
+        });
+    }
+
+    // 추천 기능만 다시 호출
+    async function retryRecommendations() {
+
+        retryButton.disabled = true;
+
+        message.textContent =
+            "추천 장소를 다시 검색하고 있습니다...";
+
+        try {
+
+            const response = await fetch(
+                `/api/places/ai-recommend?lat=${lat}&lon=${lon}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(request)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            const places = await response.json();
+
+            renderRecommendations(places);
+
+            message.textContent = places.length === 0
+                ? "추천 장소가 없습니다."
+                : "장소 추천이 완료되었습니다.";
+
+        } catch (error) {
+
+            message.textContent =
+                "장소 추천에 실패했습니다. 다시 시도해 주세요.";
+
+        } finally {
+
+            retryButton.disabled = false;
+        }
+    }
+
+    // 최초 화면 출력
+    renderRecommendations(initialPlaces || []);
+
+    // 재시도 버튼 연결
+    retryButton.addEventListener(
+        "click", retryRecommendations
+    );
+
+})();
+
+</script>
 </body>
 </html>

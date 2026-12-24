@@ -173,3 +173,55 @@ dd { font-weight: 600; overflow-wrap: anywhere; }
 /* 휴대전화에서도 큰 숫자를 입력할 때 버튼이 화면을 벗어나지 않도록 합니다. */
 .quantity { min-width: 0; }
 .quantity input { flex-shrink: 1; min-width: 0; }
+
+.travel-results {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 24px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.result-panel {
+    background: #f5f7fa;
+    border-radius: 16px;
+    padding: 24px;
+    min-width: 0;
+}
+
+.result-card {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.result-time {
+    color: #087e83;
+    font-weight: bold;
+}
+
+.recommendation-reason {
+    background: #e8f5f2;
+    border-left: 4px solid #087e83;
+    padding: 12px;
+    border-radius: 5px;
+    line-height: 1.6;
+}
+
+.result-note {
+    font-size: 13px;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+}
