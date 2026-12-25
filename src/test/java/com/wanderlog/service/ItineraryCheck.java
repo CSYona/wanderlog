@@ -38,7 +38,17 @@ public class ItineraryCheck {
         reject("6일", () -> new ItineraryRules(start, 6));
         reject("출발일 전", () -> rules.validate(List.of(a,b,c,visit("2026-12-30", "12:00"))));
         reject("종료일 후", () -> rules.validate(List.of(a,b,c,visit("2027-01-03", "12:00"))));
-        reject("중간 날짜 누락", () -> rules.validate(List.of(a,a,c)));
+        reject("중간 날짜 누락", () -> rules.validate(List.of(a, c)));
+        // 같은 날짜, 같은 시간은 거절
+        reject("같은 날 같은 시각", () -> rules.validate(List.of(
+             a, b, c,
+             new Item(D2, "10:00", "도쿄 타워", "전망대 관람")
+             )));
+        // 다른 날짜, 같은 시간은 허용
+        check("다른 날 같은 시각 허용",
+             rules.validate(List.of(
+                     visit(D1, "10:00"), b, c
+             )).size() == 3);
         reject("첫날 누락", () -> rules.validate(List.of(b,c)));
         reject("마지막 날 누락", () -> rules.validate(List.of(a,b)));
         reject("날짜 없음", () -> rules.validate(List.of(a,visit(null,"09:00"),c)));
@@ -53,6 +63,27 @@ public class ItineraryCheck {
         List<Item> withNull = new ArrayList<>(List.of(a,b,c));
         withNull.add(null);
         reject("빈 행", () -> rules.validate(withNull));
+     // 장소 ID가 포함된 일정 생성
+        Item first = new Item(
+                D1, "09:00", "도쿄역", "산책", "P1");
+
+        // 같은 날 동일 장소 방문 거절
+        reject("같은 날 동일 장소 중복", () ->
+                rules.validate(List.of(
+                        first,
+                        new Item(D1, "15:00",
+                                "도쿄역", "쇼핑", "P1"),
+                        b, c
+                )));
+
+        // 다른 날 동일 장소 방문 허용
+        check("다른 날 동일 장소 허용",
+                rules.validate(List.of(
+                        first,
+                        new Item(D2, "15:00",
+                                "도쿄역", "쇼핑", "P1"),
+                        c
+                )).size() == 3);
         System.out.println("PASS " + passed + "건");
     }
 
