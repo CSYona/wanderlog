@@ -1,8 +1,8 @@
 package com.wanderlog.controller;
 
-import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import org.springframework.stereotype.Controller;
@@ -11,152 +11,105 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.wanderlog.dto.PlaceResponseDto;
 import com.wanderlog.dto.TravelRequestDto;
-import com.wanderlog.service.GeminiPlaceService;
-import com.wanderlog.service.ItineraryService;
-import com.wanderlog.service.PlaceService;
+import com.wanderlog.service.TripPlan;
+import com.wanderlog.service.TripPlanner;
 
 @Controller
 public class TravelController {
+    private static final Map<String, String> STYLES = Map.of(
+            "food", "맛집", "shopping", "쇼핑", "nature", "자연·힐링", "culture", "역사·문화",
+            "activity", "액티비티", "anime", "애니메이션", "photo", "사진 촬영", "nightview", "야경");
 
-	private final ItineraryService itineraryService;
-	private final PlaceService placeService;
-	private final GeminiPlaceService geminiPlaceService;
+    private final TripPlanner planner;
+    private final PlanSession session;
 
-	public TravelController(
-	        ItineraryService itineraryService,
-	        PlaceService placeService,
-	        GeminiPlaceService geminiPlaceService) {
+    public TravelController(TripPlanner planner, PlanSession session) {
+        this.planner = planner;
+        this.session = session;
+    }
 
-	    this.itineraryService = itineraryService;
-	    this.placeService = placeService;
-	    this.geminiPlaceService = geminiPlaceService;
-	}
-	
-	private record Coordinates(double lat, double lon) {}
+    @ModelAttribute
+    public void preventCaching(HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
+    }
 
-	private static final Map<String, Coordinates> CITY_COORDINATES =
-	        Map.of(
-	            "Tokyo", new Coordinates(35.6812, 139.7671),
-	            "Osaka", new Coordinates(34.6937, 135.5023),
-	            "Kyoto", new Coordinates(35.0116, 135.7681),
-	            "Fukuoka", new Coordinates(33.5902, 130.4017),
-	            "Sapporo", new Coordinates(43.0618, 141.3545),
-	            "Nagoya", new Coordinates(35.1815, 136.9066),
-	            "Kobe", new Coordinates(34.6901, 135.1956),
-	            "Yokohama", new Coordinates(35.4437, 139.6380),
-	            "Kamakura", new Coordinates(35.3192, 139.5467),
-	            "Naha", new Coordinates(26.2124, 127.6809)
-	        );
-
-    // 여행 입력 화면 표시
     @GetMapping("/")
     public String index(Model model) {
-
-        model.addAttribute("travelRequestDto",
-                new TravelRequestDto());
-
+        TravelRequestDto empty = new TravelRequestDto();
+        empty.setDays(3);
+        empty.setPeople(2);
+        model.addAttribute("travelRequestDto", empty);
+        model.addAttribute("ticket", session.view().ticket());
         return "index";
     }
 
-    // 여행 일정 생성 요청
-    @PostMapping("/travel")
-    public String createTravel(
-            @Valid @ModelAttribute("travelRequestDto")
-            TravelRequestDto travelRequestDto,
-            BindingResult bindingResult,
-            Model model) {
-
-        // 1. 사용자 입력값 검사
-        if (bindingResult.hasErrors()) {
-            return "index";
-        }
-
-        // 2. 선택한 도시의 좌표 조회
-        Coordinates coordinates = CITY_COORDINATES.get(
-                travelRequestDto.getDestination());
-
-        if (coordinates == null) {
-            bindingResult.rejectValue(
-                    "destination",
-                    "invalid.destination",
-                    "지원하지 않는 여행지입니다.");
-
-            return "index";
-        }
-        
-        // 선택한 도시의 위도와 경도를 index.html에 전달
-        model.addAttribute("lat", coordinates.lat());
-        model.addAttribute("lon", coordinates.lon());
-
-        List<PlaceResponseDto> recommendations = List.of();
-
-        // 3. 실제 장소 검색 및 AI 추천 (B)
-        try {
-
-            List<PlaceResponseDto> candidates =
-                    placeService.searchByTravelRequest(
-                            travelRequestDto,
-                            coordinates.lat(),
-                            coordinates.lon());
-
-            recommendations =
-                    geminiPlaceService.recommendPlaces(
-                            travelRequestDto,
-                            candidates);
-
-            if (recommendations.isEmpty()) {
-                model.addAttribute("recommendationError",
-                        "추천할 수 있는 장소가 없습니다.");
-            }
-
-        } catch (RuntimeException e) {
-
-            model.addAttribute("recommendationError",
-                    "장소 추천에 실패했습니다. 다시 시도해 주세요.");
-
-            System.err.println("장소 추천 오류: "
-                    + e.getClass().getSimpleName());
-        }
-
-        // 추천 장소 및 이유를 화면에 전달
-        model.addAttribute("recommendations", recommendations);
-
-        // 4. 여행 일정 생성 (A)
-        try {
-
-            List<com.wanderlog.service.ItineraryRules.Item> items;
-
-            if (recommendations.isEmpty()) {
-
-                // 추천 실패 시 기존 방식으로 일정 생성
-                items = itineraryService.generate(
-                        travelRequestDto);
-
-            } else {
-
-                // 추천 장소 기반 일정 생성
-                items = itineraryService.generate(
-                        travelRequestDto,
-                        recommendations);
-            }
-
-            // 5. 여행 일정 화면에 전달
-            model.addAttribute("itinerary", items);
-
-        } catch (IllegalArgumentException e) {
-
-            model.addAttribute("itineraryError",
-                    e.getMessage() + " 다시 생성해 주세요.");
-
-        } catch (IllegalStateException e) {
-
-            model.addAttribute("itineraryError",
-                    e.getMessage());
-        }
-
+    // POST 이후 GET을 사용해 새로고침할 때 외부 API를 다시 호출하지 않는다.
+    @GetMapping("/travel")
+    public String show(Model model) {
+        var view = session.view();
+        TripPlan plan = view.plan();
+        if (plan == null) return index(model);
+        model.addAttribute("ticket", view.ticket());
+        model.addAttribute("travelRequestDto", plan.request());
+        model.addAttribute("plan", plan);
+        model.addAttribute("scheduleMessage", scheduleMessage(plan));
+        model.addAttribute("city", planner.cityName(plan.request().getDestination()));
+        model.addAttribute("styleNames", STYLES);
+        model.addAttribute("days", plan.days());
         return "index";
+    }
+
+    @PostMapping("/travel")
+    public String createTravel(@Valid @ModelAttribute("travelRequestDto") TravelRequestDto request,
+            BindingResult errors, @RequestParam(name = "ticket", required = false) String ticket,
+            Model model, RedirectAttributes flash) {
+        if (!errors.hasErrors()) {
+            try {
+                planner.validate(request);
+            } catch (IllegalArgumentException ex) {
+                errors.reject("invalid.request", ex.getMessage());
+            }
+        }
+        if (errors.hasErrors()) {
+            model.addAttribute("ticket", session.view().ticket());
+            return "index";
+        }
+        return finish(session.update(ticket, false, old -> planner.create(request, old)), flash);
+    }
+
+    // 세션에 저장된 여행 조건과 추천 장소로 일정만 다시 생성한다.
+    @PostMapping("/travel/itinerary")
+    public String retryItinerary(@RequestParam(name = "ticket", required = false) String ticket, RedirectAttributes flash) {
+        flash.addFlashAttribute("focusPanel", "schedule");
+        return finish(session.update(ticket, true, planner::schedule), flash);
+    }
+
+    // 화면과 서버가 같은 추천 목록을 사용하도록 재추천도 세션에 반영한다.
+    @PostMapping("/travel/places")
+    public String retryPlaces(@RequestParam(name = "ticket", required = false) String ticket, RedirectAttributes flash) {
+        flash.addFlashAttribute("focusPanel", "spots");
+        return finish(session.update(ticket, true, planner::recommend), flash);
+    }
+
+    private String scheduleMessage(TripPlan plan) {
+        String error = plan.scheduleError();
+        if (error != null && error.contains("HTTP 503")) {
+            return "일정 생성 서비스가 일시적으로 응답하지 않아요. 잠시 후 다시 시도해 주세요."
+                    + (plan.items().isEmpty() ? "" : " 이전 일정을 유지했어요.");
+        }
+        return error;
+    }
+
+    private String finish(PlanSession.Status status, RedirectAttributes flash) {
+        if (status == PlanSession.Status.BUSY) {
+            flash.addFlashAttribute("notice", "먼저 요청한 작업이 진행 중이에요. 잠시 후 새로고침해 주세요.");
+        } else if (status == PlanSession.Status.EXPIRED) {
+            flash.addFlashAttribute("notice", "화면이 바뀌었거나 세션이 만료되어 요청을 보내지 않았어요. 조건을 확인해 주세요.");
+        }
+        return "redirect:/travel";
     }
 }
