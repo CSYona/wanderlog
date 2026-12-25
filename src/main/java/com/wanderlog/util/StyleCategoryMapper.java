@@ -51,6 +51,13 @@ public class StyleCategoryMapper {
 		               + "tourism.sights.tower,"
 		               + "tourism.sights.bridge"
 		);
+	
+	// 지원하는 여행 스타일인지 확인
+	public static boolean supports(String style) {
+	    return style != null
+	            && CATEGORY_MAP.containsKey(
+	                    style.trim().toLowerCase(Locale.ROOT));
+	}
 
     public static String convert(List<String> styles) {
 
